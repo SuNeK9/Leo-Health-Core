@@ -168,6 +168,38 @@ FROM workouts GROUP BY activity ORDER BY sessions DESC;
 | Strain | `whoop_strain` | Day strain, calories, max/avg HR |
 | Sleep | `sleep` | Performance %, time in bed, stages |
 
+### Fitbit (CSV and ZIP exports)
+
+Use `python3 import_data.py --fitbit heart_rate.csv` for a single CSV or
+`python3 import_data.py --fitbit MyFitbitData.zip` for a ZIP. A ZIP can contain
+both CSV and JSON files, including files in subfolders.
+
+| CSV data | Table | Metrics |
+|------|-------|---------|
+| Heart rate | `heart_rate` | BPM and daily resting heart rate |
+| HRV | `hrv` | RMSSD in milliseconds |
+| Sleep | `sleep` | Start, end, time in bed, awake, REM, light and deep sleep in hours, efficiency (%) |
+| Exercise | `workouts` | Activity, start, end, duration in minutes, distance in km, calories |
+
+The parser reads UTF-8 CSVs with or without a BOM. It accepts ISO timestamps,
+US dates such as `01/15/2024`, and separate date and time columns. Column names
+ignore case, spaces and underscores. For a generic `Value` column, keep a
+descriptive filename such as `heart_rate.csv` or `hrv.csv`.
+
+Sleep summaries can use minutes asleep and awake to fill in missing time in bed
+and efficiency. Unlabelled workout duration and distance default to minutes and
+kilometres. The parser also converts `HH:MM:SS`, seconds, milliseconds, metres
+and miles when indicated. It skips unrecognised files and invalid rows.
+
+To import multiple CSVs from one folder in filename order, use the Python API.
+
+```python
+from leo_health.db.ingest import ingest_fitbit
+from leo_health.parsers import fitbit
+
+counts = ingest_fitbit(fitbit.parse_folder("fitbit_exports"))
+```
+
 ---
 
 ## Privacy
@@ -202,6 +234,7 @@ designed for single-user desktop use only.
 leo_health/
 ├── parsers/
 │   ├── apple_health.py   # SAX streaming parser for export.zip
+│   ├── fitbit.py         # CSV files, folders and mixed JSON/CSV ZIPs
 │   └── whoop.py          # Auto-detecting CSV parser
 ├── db/
 │   ├── schema.py         # SQLite schema
@@ -257,7 +290,7 @@ flowchart TD
 - [x] Docker support (cross-platform)
 - [x] Linux & Windows support (via Docker)
 - [ ] Oura Ring CSV support
-- [ ] Fitbit CSV support
+- [x] Fitbit CSV support
 - [ ] Garmin `.fit` support
 - [ ] Leo Max — AI Health Coach *(local LLM, fully private)*
 - [ ] Leo Max — bloodwork PDF/photo ingestion
@@ -269,7 +302,6 @@ flowchart TD
 
 Good first issues:
 - Add Oura Ring CSV parser
-- Add Fitbit CSV parser
 - Add Garmin `.fit` file support
 - Add missing Whoop metrics to schema
 - Improve test coverage

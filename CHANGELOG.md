@@ -7,6 +7,7 @@ All notable changes to Leo Health Core are documented here.
 ## [Unreleased]
 
 ### Added
+- Fitbit CSV import for heart rate, HRV, sleep and workouts from individual files, folders and mixed CSV/JSON ZIP exports
 - Docker support with non-root user, localhost binding, env var configuration
 - GitHub Actions CI pipeline — tests run on Python 3.9, 3.10, 3.11
 - SECURITY.md with full threat model, data flow diagram, vulnerability reporting
